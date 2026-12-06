@@ -36,3 +36,18 @@ func MakeRandRSAPubKey(t *testing.T) string {
 	}
 	return base64.StdEncoding.EncodeToString(sshPublic.Marshal())
 }
+
+// MakeRandMLDSA44Ed25519PubKey generates a base64 encoded ssh-mldsa44-ed25519
+// composite public key for use in tests.
+func MakeRandMLDSA44Ed25519PubKey(t *testing.T) string {
+	t.Helper()
+	prv, err := ssh.GenerateCompositeKey(ssh.KeyAlgoMLDSA44Ed25519)
+	if err != nil {
+		t.Fatalf("error generating ssh-mldsa44-ed25519 key: %v", err)
+	}
+	sshPublic, err := ssh.NewPublicKey(prv.Public())
+	if err != nil {
+		t.Fatalf("error wrapping ssh public key: %v", err)
+	}
+	return base64.StdEncoding.EncodeToString(sshPublic.Marshal())
+}

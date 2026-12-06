@@ -81,6 +81,7 @@ func TestValidateUserKey(t *testing.T) {
 
 func TestCheckExpiredKey(t *testing.T) {
 	pubKey := MakeRandRSAPubKey(t)
+	mldsaPubKey := MakeRandMLDSA44Ed25519PubKey(t)
 
 	table := []struct {
 		key     string
@@ -92,6 +93,10 @@ func TestCheckExpiredKey(t *testing.T) {
 		{fmt.Sprintf(`ssh-rsa %s google-ssh`, pubKey), true},
 		{"    ", true},
 		{fmt.Sprintf("ssh-rsa %s", pubKey), false},
+		{fmt.Sprintf("ssh-mldsa44-ed25519 %s", mldsaPubKey), false},
+		{fmt.Sprintf("ssh-mldsa44-ed25519 %s user@host", mldsaPubKey), false},
+		{fmt.Sprintf(`ssh-mldsa44-ed25519 %s google-ssh {"userName":"usera@example.com","expireOn":"2095-04-23T12:34:56+0000"}`, mldsaPubKey), false},
+		{fmt.Sprintf(`ssh-mldsa44-ed25519 %s google-ssh {"userName":"usera@example.com","expireOn":"2021-04-23T12:34:56+0000"}`, mldsaPubKey), true},
 	}
 
 	for _, tt := range table {
